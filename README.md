@@ -9,13 +9,19 @@
 </p>
 
 <p align="center">
-  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows11&logoColor=white" />
-  <img alt="Electron" src="https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white" />
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-22C55E" />
-  <img alt="Local First" src="https://img.shields.io/badge/Processing-100%25%20Local-F59E0B" />
+  <code>Windows 10 / 11</code>
+  <code>Electron 45</code>
+  <code>MIT License</code>
+  <code>100% Local</code>
 </p>
 
 ![帧取 FramePick 主界面](./docs/screenshots/main-ui.png)
+
+## 下载
+
+- [GitHub Releases](https://github.com/lcm081216-rgb/FramePick/releases)：Windows x64 完整程序包
+- 完整程序包内含应用本体、HTML 图文使用说明、README 和许可证
+- 也可以按照下方步骤从源码运行或自行构建
 
 ## 这是什么
 
