@@ -1,0 +1,70 @@
+{
+  "name": "framepick",
+  "version": "1.0.0",
+  "private": true,
+  "description": "帧取 FramePick：从视频中快速定位画面并按原始分辨率导出静帧的 Windows 桌面应用。",
+  "main": "src/main/main.js",
+  "author": {
+    "name": "lcm081216-rgb",
+    "url": "https://github.com/lcm081216-rgb"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/lcm081216-rgb/FramePick",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lcm081216-rgb/FramePick.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lcm081216-rgb/FramePick/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "check": "node scripts/check-source.mjs",
+    "smoke": "electron . --smoke-test",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-portable.ps1",
+    "build:raw": "electron-builder --win portable --x64",
+    "pack": "electron-builder --win dir --x64"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.framepick.desktop",
+    "productName": "帧取 FramePick",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map",
+      "!**/*.md"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "requestedExecutionLevel": "asInvoker",
+      "artifactName": "FramePick-${version}-win-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "FramePick-${version}-win-x64.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

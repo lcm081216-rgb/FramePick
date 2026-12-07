@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: framefile:; media-src framefile: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self' framefile:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>帧取 FramePick</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true">
+      <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3.5 6.8c0-1 .8-1.8 1.8-1.8h4l2 2h7.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8V6.8Z" />
+        <path d="M3.8 9.5h16.4" />
+      </symbol>
+      <symbol id="i-file-video" viewBox="0 0 24 24">
+        <path d="M6 2.8h8l4 4V21H6V2.8Z" />
+        <path d="M14 2.8V7h4" />
+        <path d="m10 11 4.2 2.5L10 16v-5Z" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.2" />
+        <path d="m15.5 15.5 4.2 4.2" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24">
+        <path d="m7 9.5 5 5 5-5" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="m14.5 6.5-5 5.5 5 5.5" />
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9.5 6.5 5 5.5-5 5.5" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" />
+      </symbol>
+      <symbol id="i-minimize" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-maximize" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="1" />
+      </symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24">
+        <path d="M8 8V5h11v11h-3" />
+        <rect x="5" y="8" width="11" height="11" rx="1" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6.5 6.5 11 11m0-11-11 11" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="m8.5 5.8 10 6.2-10 6.2V5.8Z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M8 5.5v13M16 5.5v13" />
+      </symbol>
+      <symbol id="i-skip-back" viewBox="0 0 24 24">
+        <path d="M5.5 5.5v13M18 6.5 8.5 12l9.5 5.5v-11Z" />
+      </symbol>
+      <symbol id="i-skip-forward" viewBox="0 0 24 24">
+        <path d="M18.5 5.5v13M6 6.5l9.5 5.5L6 17.5v-11Z" />
+      </symbol>
+      <symbol id="i-rewind" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 1 7.5" />
+        <path d="M4 5v5h5" />
+      </symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24">
+        <path d="M20 10a8 8 0 1 0-1 7.5" />
+        <path d="M20 5v5h-5" />
+      </symbol>
+      <symbol id="i-frame-back" viewBox="0 0 24 24">
+        <path d="m16.5 6.5-6 5.5 6 5.5" />
+        <path d="M6.5 6.5v11" />
+      </symbol>
+      <symbol id="i-frame-forward" viewBox="0 0 24 24">
+        <path d="m7.5 6.5 6 5.5-6 5.5" />
+        <path d="M17.5 6.5v11" />
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <path d="M4 7.5h3.5l1.6-2.2h5.8l1.6 2.2H20v11H4v-11Z" />
+        <circle cx="12" cy="12.8" r="3.6" />
+      </symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24">
+        <path d="M5 9.5h3.5l4.5-4v13l-4.5-4H5v-5Z" />
+        <path d="M16 9a4.2 4.2 0 0 1 0 6M18.2 6.7a7.3 7.3 0 0 1 0 10.6" />
+      </symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24">
+        <path d="M5 9.5h3.5l4.5-4v13l-4.5-4H5v-5Z" />
+        <path d="m16 9 5 6m0-6-5 6" />
+      </symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24">
+        <path d="M8.5 4.5h-4v4M15.5 4.5h4v4M8.5 19.5h-4v-4M15.5 19.5h4v-4" />
+      </symbol>
+      <symbol id="i-open" viewBox="0 0 24 24">
+        <path d="M13.5 5H19v5.5M18.5 5.5 11 13" />
+        <path d="M9.5 6H5v13h13v-4.5" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M19.2 9a8 8 0 1 0 .5 5" />
+        <path d="M19.5 4.8V10H14" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="11" height="11" rx="1.5" />
+        <path d="M16 8V5H5v11h3" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+        <circle cx="9" cy="10" r="1.8" />
+        <path d="m5.5 17 4.7-4.5 3.2 3 2.3-2.2 2.8 3.7" />
+      </symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24">
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+        <path d="M6.5 10h.1M9.7 10h.1M12.9 10h.1M16.1 10h.1M18.8 10h.1M7 13.2h.1M10.2 13.2h.1M13.4 13.2h.1M16.6 13.2h.1M8 16h8" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.2 4L19 6.8" />
+      </symbol>
+      <symbol id="i-video" viewBox="0 0 24 24">
+        <rect x="3" y="5.5" width="13" height="13" rx="2" />
+        <path d="m16 9.5 5-2.5v10l-5-2.5" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1" />
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+      </symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24">
+        <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v2h14v-2" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="titlebar">
+        <div class="brand" aria-label="帧取 FramePick">
+          <span class="brand-mark">
+            <span class="brand-frame"></span>
+            <span class="brand-play"></span>
+            <span class="brand-dot"></span>
+          </span>
+          <span class="brand-name">帧取</span>
+          <span class="brand-en">FRAMEPICK</span>
+        </div>
+        <div class="titlebar-drag"></div>
+        <div class="window-controls">
+          <button id="windowMinimize" class="window-button" title="最小化" aria-label="最小化">
+            <svg><use href="#i-minimize"></use></svg>
+          </button>
+          <button id="windowMaximize" class="window-button" title="最大化" aria-label="最大化">
+            <svg class="maximize-icon"><use href="#i-maximize"></use></svg>
+            <svg class="restore-icon"><use href="#i-restore"></use></svg>
+          </button>
+          <button id="windowClose" class="window-button close-button" title="关闭" aria-label="关闭">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="topbar">
+        <div class="page-heading">
+          <div class="eyebrow">
+            <span class="live-dot"></span>
+            本地截帧工作台
+          </div>
+          <h1>精彩一瞬，<span>即刻成片。</span></h1>
+          <p>浏览视频、停在想要的画面，一键导出高画质静帧。</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="openFolderButton" class="secondary-button top-action">
+            <svg><use href="#i-folder"></use></svg>
+            导入视频
+          </button>
+          <div class="export-quick" id="exportQuick">
+            <button id="exportFolderButton" class="export-quick-main" title="点击更改导出文件夹">
+              <span class="export-icon"><svg><use href="#i-image"></use></svg></span>
+              <span class="export-copy">
+                <span class="export-label">导出到</span>
+                <span class="export-path" id="exportPathText">正在读取...</span>
+              </span>
+              <svg class="export-chevron"><use href="#i-chevron-down"></use></svg>
+            </button>
+            <button id="revealExportButton" class="icon-button quick-reveal" title="打开导出文件夹" aria-label="打开导出文件夹">
+              <svg><use href="#i-open"></use></svg>
+            </button>
+          </div>
+          <button id="settingsButton" class="icon-button settings-button" title="设置与快捷键" aria-label="设置">
+            <svg><use href="#i-settings"></use></svg>
+          </button>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <aside class="panel library-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">LIBRARY</div>
+              <h2>视频库</h2>
+            </div>
+            <div class="heading-buttons">
+              <button id="refreshFolderButton" class="icon-button small-icon-button" title="刷新文件夹" aria-label="刷新文件夹">
+                <svg><use href="#i-refresh"></use></svg>
+              </button>
+              <button id="libraryAddButton" class="small-add-button" title="导入视频文件夹">
+                <span>+</span>
+                添加
+              </button>
+            </div>
+          </div>
+
+          <div class="folder-card" id="folderCard">
+            <span class="folder-card-icon"><svg><use href="#i-folder"></use></svg></span>
+            <span class="folder-card-copy">
+              <span class="folder-card-label" id="folderName">尚未导入文件夹</span>
+              <span class="folder-card-path" id="folderPath">选择一个包含视频的文件夹</span>
+            </span>
+            <button id="folderOpenButton" class="icon-button folder-open-button" title="更换文件夹" aria-label="更换文件夹">
+              <svg><use href="#i-chevron-right"></use></svg>
+            </button>
+          </div>
+
+          <label class="search-box">
+            <svg><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="搜索文件名" autocomplete="off" />
+            <kbd>Ctrl K</kbd>
+          </label>
+
+          <div class="library-summary">
+            <span id="videoCountText">0 个视频</span>
+            <button id="sortButton" class="text-button" disabled>按名称排序</button>
+          </div>
+
+          <div class="playlist-scroll">
+            <div class="playlist" id="playlist"></div>
+            <div class="playlist-empty" id="playlistEmpty">
+              <span class="mini-empty-icon"><svg><use href="#i-file-video"></use></svg></span>
+              <strong>视频库还是空的</strong>
+              <span>导入文件夹后，视频会按名称排列在这里。</span>
+            </div>
+          </div>
+
+          <div class="playlist-footer">
+            <span><kbd>↑</kbd><kbd>↓</kbd> 切换视频</span>
+            <span class="subfolder-indicator" id="subfolderIndicator">含子文件夹</span>
+          </div>
+        </aside>
+
+        <section class="stage-panel">
+          <div class="stage-topline">
+            <div class="stage-file">
+              <span class="stage-index" id="stageIndex">NO VIDEO</span>
+              <span class="stage-title" id="stageTitle">选择一个视频开始截帧</span>
+            </div>
+            <div class="stage-badges">
+              <span class="quality-badge"><span></span>原画质导出</span>
+              <button id="stageMoreButton" class="icon-button small-icon-button" title="文件操作" aria-label="文件操作">
+                <svg><use href="#i-more"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="player-shell" id="playerShell">
+            <div class="player-empty" id="playerEmpty">
+              <div class="empty-visual">
+                <div class="empty-orbit orbit-one"></div>
+                <div class="empty-orbit orbit-two"></div>
+                <span class="empty-camera"><svg><use href="#i-camera"></use></svg></span>
+                <span class="empty-play"><svg><use href="#i-play"></use></svg></span>
+              </div>
+              <h2>把视频文件夹拖到这里</h2>
+              <p>自动读取文件夹中的视频，单击即可连续切换与截帧。</p>
+              <div class="empty-actions">
+                <button id="emptyOpenFolderButton" class="primary-button">
+                  <svg><use href="#i-folder"></use></svg>
+                  选择视频文件夹
+                </button>
+                <button id="emptyOpenFileButton" class="secondary-button">选择单个视频</button>
+              </div>
+              <span class="empty-hint">支持 MP4、MOV、WebM、MKV 等常见格式</span>
+            </div>
+
+            <video id="mainVideo" crossorigin="anonymous" playsinline preload="metadata"></video>
+
+            <div class="video-loading" id="videoLoading">
+              <span class="loading-ring"></span>
+              <span>正在准备画面</span>
+            </div>
+
+            <div class="video-error" id="videoError">
+              <span class="video-error-icon"><svg><use href="#i-info"></use></svg></span>
+              <strong>这个视频暂时无法预览</strong>
+              <p>可能是编码格式不受支持，请尝试 H.264 编码的 MP4 文件。</p>
+            </div>
+
+            <button id="centerPlayButton" class="center-play-button" aria-label="播放">
+              <svg class="center-play-icon"><use href="#i-play"></use></svg>
+              <svg class="center-pause-icon"><use href="#i-pause"></use></svg>
+            </button>
+
+            <div class="player-overlay-top">
+              <span class="timecode-pill" id="overlayTimecode">00:00:00.000</span>
+            </div>
+
+            <div class="drag-overlay" id="dragOverlay">
+              <span class="drag-visual"><svg><use href="#i-drag"></use></svg></span>
+              <strong>松开以导入</strong>
+              <span>支持文件夹或单个视频</span>
+            </div>
+          </div>
+
+          <div class="transport">
+            <div class="timeline-row">
+              <input id="timeline" class="timeline" type="range" min="0" max="1000" value="0" step="0.01" disabled aria-label="视频进度" />
+            </div>
+            <div class="transport-row">
+              <div class="transport-left">
+                <button id="previousVideoButton" class="transport-button skip-button" title="上一个视频 (P)" aria-label="上一个视频" disabled>
+                  <svg><use href="#i-skip-back"></use></svg>
+                </button>
+                <button id="rewindButton" class="transport-button" title="后退 1 秒 (←)" aria-label="后退 1 秒" disabled>
+                  <svg><use href="#i-rewind"></use></svg>
+                </button>
+                <button id="frameBackButton" class="transport-button frame-button" title="后退一帧 (Shift+←)" aria-label="后退一帧" disabled>
+                  <svg><use href="#i-frame-back"></use></svg>
+                </button>
+                <button id="playPauseButton" class="play-button" title="播放 / 暂停 (Space)" aria-label="播放" disabled>
+                  <svg class="play-icon"><use href="#i-play"></use></svg>
+                  <svg class="pause-icon"><use href="#i-pause"></use></svg>
+                </button>
+                <button id="frameForwardButton" class="transport-button frame-button" title="前进一帧 (Shift+→)" aria-label="前进一帧" disabled>
+                  <svg><use href="#i-frame-forward"></use></svg>
+                </button>
+                <button id="forwardButton" class="transport-button" title="前进 1 秒 (→)" aria-label="前进 1 秒" disabled>
+                  <svg><use href="#i-forward"></use></svg>
+                </button>
+                <button id="nextVideoButton" class="transport-button skip-button next-video-button" title="下一个视频 (N)" aria-label="下一个视频" disabled>
+                  <svg><use href="#i-skip-forward"></use></svg>
+                  <span>下一个</span>
+                </button>
+              </div>
+              <div class="transport-right">
+                <span class="time-readout">
+                  <strong id="currentTimeText">00:00.000</strong>
+                  <span>/</span>
+                  <span id="durationText">00:00.000</span>
+                </span>
+                <button id="muteButton" class="transport-button" title="静音" aria-label="静音" disabled>
+                  <svg class="volume-on-icon"><use href="#i-volume"></use></svg>
+                  <svg class="volume-off-icon"><use href="#i-volume-off"></use></svg>
+                </button>
+                <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="音量" />
+                <select id="speedSelect" class="speed-select" aria-label="播放速度" disabled>
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                  <option value="2">2.0×</option>
+                </select>
+                <button id="fullscreenButton" class="transport-button" title="全屏 (F)" aria-label="全屏">
+                  <svg><use href="#i-fullscreen"></use></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel capture-panel">
+          <div class="capture-hero">
+            <div class="capture-heading">
+              <div>
+                <div class="section-kicker">CAPTURE</div>
+                <h2>截取静帧</h2>
+              </div>
+              <span class="capture-ready" id="captureReady"><span></span>就绪</span>
+            </div>
+
+            <div class="current-frame-card">
+              <div class="frame-time-label">当前画面</div>
+              <div class="frame-time" id="frameTimeText">00:00:00.000</div>
+              <div class="frame-meta">
+                <span id="frameResolution">— × —</span>
+                <span class="meta-divider"></span>
+                <span id="frameNumber">FRAME —</span>
+              </div>
+              <span class="frame-corner corner-tl"></span>
+              <span class="frame-corner corner-tr"></span>
+              <span class="frame-corner corner-bl"></span>
+              <span class="frame-corner corner-br"></span>
+            </div>
+
+            <button id="captureButton" class="capture-button" disabled>
+              <span class="capture-button-icon"><svg><use href="#i-camera"></use></svg></span>
+              <span class="capture-button-copy">
+                <strong>截取当前帧</strong>
+                <small>按 C 快速导出</small>
+              </span>
+              <span class="capture-button-shortcut">C</span>
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-title">
+              <span>导出格式</span>
+              <span class="subtle-value" id="formatHint">无损画质</span>
+            </div>
+            <div class="segmented-control" id="formatControl">
+              <button data-format="png" class="segment active">PNG</button>
+              <button data-format="jpg" class="segment">JPG</button>
+            </div>
+
+            <div class="quality-control" id="qualityControl">
+              <div class="quality-header">
+                <span>JPG 画质</span>
+                <span id="qualityValue">92%</span>
+              </div>
+              <input id="qualitySlider" type="range" min="50" max="100" step="1" value="92" />
+            </div>
+
+            <label class="field-label" for="filenamePrefix">文件名前缀 <span>可选</span></label>
+            <div class="text-field">
+              <input id="filenamePrefix" type="text" maxlength="40" placeholder="例如：旅行、第一集" autocomplete="off" />
+              <span class="field-suffix" id="prefixSuffix">_</span>
+            </div>
+
+            <label class="check-row">
+              <span class="check-copy">
+                <strong>附加时间码</strong>
+                <small>同名画面不会互相覆盖</small>
+              </span>
+              <input id="timecodeToggle" class="toggle-input" type="checkbox" checked />
+              <span class="toggle-track"><span></span></span>
+            </label>
+          </div>
+
+          <div class="recent-section">
+            <div class="recent-heading">
+              <h3>最近导出</h3>
+              <button id="openRecentFolderButton" class="text-button">打开文件夹</button>
+            </div>
+            <div class="recent-list" id="recentList"></div>
+            <div class="recent-empty" id="recentEmpty">
+              <svg><use href="#i-image"></use></svg>
+              <span>截取后的照片会出现在这里</span>
+            </div>
+          </div>
+
+          <div class="capture-tip">
+            <svg><use href="#i-info"></use></svg>
+            <span>截图使用视频原始分辨率，不包含播放器控件。</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="status-app"><span class="status-dot"></span>帧取已就绪</span>
+          <span class="status-divider"></span>
+          <span id="statusProjectText">等待导入视频</span>
+        </div>
+        <div class="status-shortcuts">
+          <span><kbd>Space</kbd>播放</span>
+          <span><kbd>←</kbd><kbd>→</kbd>逐秒</span>
+          <span><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd>逐帧</span>
+          <span><kbd>C</kbd>截取</span>
+          <span class="privacy-note"><span></span>全程本地处理</span>
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+    <div class="more-menu" id="moreMenu">
+      <button id="moreRevealVideo"><svg><use href="#i-open"></use></svg>在文件夹中显示</button>
+      <button id="moreRescan"><svg><use href="#i-refresh"></use></svg>刷新视频库</button>
+    </div>
+
+    <dialog id="settingsDialog" class="settings-dialog">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-header">
+          <div>
+            <div class="section-kicker">PREFERENCES</div>
+            <h2>设置与快捷键</h2>
+          </div>
+          <button class="icon-button dialog-close" value="cancel" aria-label="关闭">
+            <svg><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="dialog-body">
+          <section class="dialog-section">
+            <h3>视频库</h3>
+            <label class="check-row dialog-check">
+              <span class="check-copy">
+                <strong>扫描子文件夹</strong>
+                <small>导入文件夹时一并读取其中的所有子目录</small>
+              </span>
+              <input id="recursiveToggle" class="toggle-input" type="checkbox" checked />
+              <span class="toggle-track"><span></span></span>
+            </label>
+          </section>
+
+          <section class="dialog-section">
+            <h3>导出</h3>
+            <label class="check-row dialog-check">
+              <span class="check-copy">
+                <strong>截图后复制到剪贴板</strong>
+                <small>导出完成后可直接在聊天或文档中粘贴</small>
+              </span>
+              <input id="clipboardToggle" class="toggle-input" type="checkbox" />
+              <span class="toggle-track"><span></span></span>
+            </label>
+          </section>
+
+          <section class="dialog-section">
+            <h3>快捷键</h3>
+            <div class="shortcut-grid">
+              <span><kbd>Space</kbd><em>播放 / 暂停</em></span>
+              <span><kbd>C</kbd><em>截取当前帧</em></span>
+              <span><kbd>N</kbd><em>下一个视频</em></span>
+              <span><kbd>P</kbd><em>上一个视频</em></span>
+              <span><kbd>←</kbd><kbd>→</kbd><em>前后 1 秒</em></span>
+              <span><kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd><em>前后 1 帧</em></span>
+              <span><kbd>↑</kbd><kbd>↓</kbd><em>切换视频</em></span>
+              <span><kbd>F</kbd><em>全屏画面</em></span>
+              <span><kbd>Ctrl</kbd>+<kbd>O</kbd><em>导入视频</em></span>
+              <span><kbd>Ctrl</kbd>+<kbd>E</kbd><em>设置导出目录</em></span>
+            </div>
+          </section>
+        </div>
+
+        <div class="dialog-footer">
+          <span id="versionText">帧取 FramePick</span>
+          <button class="primary-button dialog-done" value="default">完成</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
