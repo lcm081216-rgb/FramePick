@@ -16,7 +16,11 @@ const state = {
   lastFrameTelemetry: null,
   searchTerm: '',
   dragDepth: 0,
-  prefixSaveTimer: null
+  prefixSaveTimer: null,
+  scrubSeekTimer: null,
+  scrubTargetTime: 0,
+  lastScrubSeekAt: 0,
+  pendingTimelinePlaybackTime: null
 };
 
 const elements = {};
@@ -564,6 +568,9 @@ function selectVideo(index, options = {}) {
   if (!videoItem) return;
 
   state.loadGeneration += 1;
+  window.clearTimeout(state.scrubSeekTimer);
+  state.timelineDragging = false;
+  state.pendingTimelinePlaybackTime = null;
   const generation = state.loadGeneration;
   elements.mainVideo.pause();
   state.currentVideo = videoItem;
@@ -647,6 +654,13 @@ async function togglePlayback() {
 
   if (video.paused) {
     try {
+      const resumeTime = state.pendingTimelinePlaybackTime;
+      if (Number.isFinite(resumeTime)) {
+        if (video.ended || Math.abs(video.currentTime - resumeTime) > 0.12) {
+          video.currentTime = resumeTime;
+        }
+        state.pendingTimelinePlaybackTime = null;
+      }
       await video.play();
     } catch (error) {
       showToast('无法开始播放', plainError(error), 'error');
@@ -659,9 +673,57 @@ async function togglePlayback() {
 function seekBy(seconds) {
   const video = elements.mainVideo;
   if (!state.currentVideo || !Number.isFinite(video.duration)) return;
+  state.pendingTimelinePlaybackTime = null;
   const nextTime = Math.min(video.duration, Math.max(0, video.currentTime + seconds));
   video.currentTime = nextTime;
   updateTimeUi(nextTime);
+}
+
+function timelineValueToTime(value) {
+  const duration = elements.mainVideo.duration;
+  if (!Number.isFinite(duration) || duration <= 0) return null;
+  const progress = Math.min(100, Math.max(0, Number(value) || 0));
+  return (progress / 100) * duration;
+}
+
+function previewTimelineSeek(value) {
+  const targetTime = timelineValueToTime(value);
+  if (targetTime === null) return;
+
+  state.timelineDragging = true;
+  state.scrubTargetTime = targetTime;
+  elements.timeline.style.setProperty('--timeline-progress', `${Number(value)}%`);
+  updateTimeUi(targetTime);
+
+  const applyPreview = () => {
+    if (!state.timelineDragging) return;
+    elements.mainVideo.currentTime = state.scrubTargetTime;
+    state.lastScrubSeekAt = performance.now();
+  };
+
+  window.clearTimeout(state.scrubSeekTimer);
+  const elapsed = performance.now() - state.lastScrubSeekAt;
+  if (elapsed >= 70) {
+    applyPreview();
+  } else {
+    state.scrubSeekTimer = window.setTimeout(applyPreview, 70 - elapsed);
+  }
+}
+
+function commitTimelineSeek(value = elements.timeline.value) {
+  window.clearTimeout(state.scrubSeekTimer);
+  const targetTime = timelineValueToTime(value);
+  if (targetTime === null) {
+    state.timelineDragging = false;
+    return;
+  }
+
+  state.scrubTargetTime = targetTime;
+  state.pendingTimelinePlaybackTime = targetTime;
+  elements.mainVideo.currentTime = targetTime;
+  state.timelineDragging = false;
+  state.lastScrubSeekAt = performance.now();
+  updateTimeUi(targetTime);
 }
 
 function stepFrame(direction) {
@@ -1002,21 +1064,17 @@ function bindEvents() {
   elements.fullscreenButton.addEventListener('click', toggleStageFullscreen);
   elements.muteButton.addEventListener('click', toggleMute);
 
-  elements.timeline.addEventListener('input', () => {
-    const duration = elements.mainVideo.duration;
-    if (!Number.isFinite(duration) || duration <= 0) return;
+  elements.timeline.addEventListener('input', () => previewTimelineSeek(elements.timeline.value));
+  elements.timeline.addEventListener('change', () => commitTimelineSeek());
+  elements.timeline.addEventListener('pointerdown', () => {
     state.timelineDragging = true;
-    const time = (Number(elements.timeline.value) / 100) * duration;
-    elements.timeline.style.setProperty('--timeline-progress', `${elements.timeline.value}%`);
-    updateTimeUi(time);
   });
-  elements.timeline.addEventListener('change', () => {
-    const duration = elements.mainVideo.duration;
-    if (Number.isFinite(duration) && duration > 0) {
-      elements.mainVideo.currentTime = (Number(elements.timeline.value) / 100) * duration;
-    }
-    state.timelineDragging = false;
-    updateTimeUi(elements.mainVideo.currentTime);
+  elements.timeline.addEventListener('pointerup', () => {
+    if (state.timelineDragging) commitTimelineSeek();
+  });
+  elements.timeline.addEventListener('pointercancel', () => commitTimelineSeek());
+  elements.timeline.addEventListener('blur', () => {
+    if (state.timelineDragging) commitTimelineSeek();
   });
 
   elements.volumeSlider.addEventListener('input', () => {

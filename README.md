@@ -112,7 +112,7 @@ npm start
 npm run build
 ```
 
-构建结果位于 `dist/FramePick-1.0.0-win-x64.exe`。
+构建结果位于 `dist/FramePick-<版本号>-win-x64.exe`。
 
 也可以构建未封装目录：
 

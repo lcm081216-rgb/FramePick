@@ -1432,35 +1432,53 @@ body.dragging-file .drag-overlay {
 
 .timeline-row {
   display: flex;
-  height: 16px;
+  height: 28px;
   align-items: center;
+  cursor: pointer;
 }
 
 .timeline {
   width: 100%;
-  height: 3px;
+  height: 24px;
   margin: 0;
-  border-radius: 5px;
   outline: none;
   appearance: none;
-  background:
-    linear-gradient(90deg, var(--accent) 0 var(--timeline-progress, 0%), #30353d var(--timeline-progress, 0%) 100%);
+  background: transparent;
   cursor: pointer;
 }
 
+.timeline::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, var(--accent) 0 var(--timeline-progress, 0%), #30353d var(--timeline-progress, 0%) 100%);
+}
+
 .timeline::-webkit-slider-thumb {
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
   border: 2px solid #111318;
   border-radius: 50%;
   appearance: none;
   background: var(--accent-bright);
   box-shadow: 0 0 0 2px rgba(255, 186, 85, 0.15);
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.timeline:hover::-webkit-slider-thumb,
+.timeline:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 4px rgba(255, 186, 85, 0.13);
 }
 
 .timeline:disabled {
   cursor: default;
   opacity: 0.32;
+}
+
+.timeline:disabled::-webkit-slider-thumb {
+  transform: none;
 }
 
 .transport-row {

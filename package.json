@@ -1,6 +1,6 @@
 {
   "name": "framepick",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "帧取 FramePick：从视频中快速定位画面并按原始分辨率导出静帧的 Windows 桌面应用。",
   "main": "src/main/main.js",

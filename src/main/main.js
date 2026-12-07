@@ -498,6 +498,89 @@ function createWindow() {
   if (process.argv.includes('--smoke-test')) {
     mainWindow.webContents.once('did-finish-load', async () => {
       await new Promise((resolve) => setTimeout(resolve, 3200));
+      const timelineGeometry = await mainWindow.webContents.executeJavaScript(`
+        (async () => {
+          const button = document.querySelector('#captureButton');
+          for (let attempt = 0; attempt < 40 && button?.disabled; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
+          }
+          const timeline = document.querySelector('#timeline');
+          const media = document.querySelector('#mainVideo');
+          if (!timeline || !media || button?.disabled) return null;
+          const rect = timeline.getBoundingClientRect();
+          return {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+            duration: media.duration
+          };
+        })()
+      `);
+
+      let timelineResult = 'timeline-not-ready';
+      if (timelineGeometry && timelineGeometry.duration > 0) {
+        const y = timelineGeometry.top + timelineGeometry.height / 2;
+        const startX = timelineGeometry.left + timelineGeometry.width * 0.22;
+        const endX = timelineGeometry.left + timelineGeometry.width * 0.56;
+        mainWindow.webContents.sendInputEvent({
+          type: 'mouseDown',
+          x: Math.round(startX),
+          y: Math.round(y),
+          button: 'left',
+          clickCount: 1
+        });
+        mainWindow.webContents.sendInputEvent({
+          type: 'mouseMove',
+          x: Math.round(endX),
+          y: Math.round(y),
+          movementX: Math.round(endX - startX),
+          movementY: 0
+        });
+        mainWindow.webContents.sendInputEvent({
+          type: 'mouseUp',
+          x: Math.round(endX),
+          y: Math.round(y),
+          button: 'left',
+          clickCount: 1
+        });
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        timelineResult = await mainWindow.webContents.executeJavaScript(`
+          (() => {
+            const media = document.querySelector('#mainVideo');
+            const timeline = document.querySelector('#timeline');
+            return JSON.stringify({
+              height: document.querySelector('#timeline').getBoundingClientRect().height,
+              value: Number(timeline.value),
+              time: Number(media.currentTime.toFixed(3)),
+              duration: Number(media.duration.toFixed(3))
+            });
+          })()
+        `);
+      }
+
+      let playbackResult = 'playback-not-ready';
+      if (timelineGeometry && timelineGeometry.duration > 0) {
+        playbackResult = await mainWindow.webContents.executeJavaScript(`
+          (async () => {
+            const media = document.querySelector('#mainVideo');
+            const playButton = document.querySelector('#playPauseButton');
+            const start = Number(media.currentTime.toFixed(3));
+            playButton.click();
+            await new Promise((resolve) => setTimeout(resolve, 650));
+            const during = Number(media.currentTime.toFixed(3));
+            playButton.click();
+            await new Promise((resolve) => setTimeout(resolve, 120));
+            return JSON.stringify({
+              start,
+              during,
+              advanced: during > start + 0.1,
+              restartedFromZero: during < 0.25 && start > 1
+            });
+          })()
+        `);
+      }
+
       const captureResult = await mainWindow.webContents.executeJavaScript(`
         (async () => {
           const button = document.querySelector('#captureButton');
@@ -549,9 +632,11 @@ function createWindow() {
       await fsp.writeFile(screenshotPath, image.toPNG());
       await fsp.writeFile(
         path.join(storageRoot, 'smoke-result.txt'),
-        `SMOKE_CAPTURE=${captureResult}\nSMOKE_SCREENSHOT=${screenshotPath}\n`,
+        `SMOKE_CAPTURE=${captureResult}\nSMOKE_TIMELINE=${timelineResult}\nSMOKE_PLAYBACK=${playbackResult}\nSMOKE_SCREENSHOT=${screenshotPath}\n`,
         'utf8'
       );
+      console.log(`SMOKE_TIMELINE=${timelineResult}`);
+      console.log(`SMOKE_PLAYBACK=${playbackResult}`);
       console.log(`SMOKE_SCREENSHOT=${screenshotPath}`);
       mainWindow.close();
     });
